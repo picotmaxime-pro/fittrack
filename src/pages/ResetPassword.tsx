@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, CheckCircle, Lock } from 'lucide-react'
+import { ArrowRight, CheckCircle, Eye, EyeOff, Lock } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import CodeInput from '../components/CodeInput'
+import AuthPageShell from '../components/AuthLayout'
 import { extractSecureLinkToken } from '../lib/secureLink'
 
 export default function ResetPassword() {
@@ -16,7 +17,8 @@ export default function ResetPassword() {
   const [success, setSuccess] = useState(false)
 
   useEffect(() => {
-    // Le lien sécurisé préremplit le code, mais ne le consomme pas automatiquement.
+    // Le lien préremplit le code, mais la réinitialisation reste explicite :
+    // l’utilisateur doit choisir et confirmer son nouveau mot de passe.
     const token = extractSecureLinkToken()
     if (token) setCode(token)
   }, [])
@@ -54,114 +56,106 @@ export default function ResetPassword() {
   }
 
   return (
-    <div className="min-h-screen bg-[#1D1C24] flex items-center justify-center p-4">
-      <div className="w-full max-w-sm bg-[#26242F] border border-white/[0.08] rounded-3xl p-8 shadow-2xl space-y-6">
-        <div className="flex items-center justify-center space-x-2.5">
-          <span className="text-xl font-black tracking-widest text-white">FIT</span>
-          <span className="text-xl font-black tracking-widest text-[#ffcf00]">TRACK</span>
+    <AuthPageShell
+      title={success ? 'Mot de passe mis à jour !' : 'Réinitialiser le mot de passe'}
+      description={success
+        ? 'Redirection vers votre tableau de bord…'
+        : 'Le lien préremplit le code. Choisissez ensuite un nouveau mot de passe pour finaliser.'}
+      icon={success
+        ? <CheckCircle size={24} className="text-green-400" />
+        : <Lock size={22} className="text-[#ffcf00]" />}
+    >
+      {success ? (
+        <div className="rounded-xl px-4 py-3 bg-emerald-500/15 border-l-4 border-l-emerald-500 border-y border-r border-white/10">
+          <p className="text-xs text-emerald-300 font-semibold">
+            Votre nouveau mot de passe a été enregistré.
+          </p>
         </div>
+      ) : (
+        <>
+          <form onSubmit={handleSubmit} className="space-y-4 text-left">
+            <CodeInput
+              id="reset-code"
+              label="Code de réinitialisation"
+              value={code}
+              onChange={setCode}
+              disabled={loading}
+              placeholder="Code à 64 caractères"
+            />
 
-        {success ? (
-          <div className="text-center space-y-4 py-2">
-            <div className="w-16 h-16 mx-auto rounded-2xl bg-green-500/10 border border-green-500/20 flex items-center justify-center">
-              <CheckCircle size={28} className="text-green-400" />
-            </div>
             <div>
-              <h1 className="text-xl font-extrabold text-white mb-1">Mot de passe mis à jour !</h1>
-              <p className="text-sm text-gray-400">Redirection vers votre tableau de bord…</p>
-            </div>
-          </div>
-        ) : (
-          <>
-            <div className="text-center">
-              <div className="w-12 h-12 mx-auto rounded-xl bg-[#ffcf00]/10 border border-[#ffcf00]/20 flex items-center justify-center mb-4">
-                <Lock size={20} className="text-[#ffcf00]" />
-              </div>
-              <h1 className="text-xl font-extrabold text-white mb-1">Réinitialiser le mot de passe</h1>
-              <p className="text-xs text-gray-400">Ouvre le lien sécurisé reçu ou saisis le code, puis choisis un nouveau mot de passe.</p>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <CodeInput
-                id="reset-code"
-                label="Code de réinitialisation"
-                value={code}
-                onChange={setCode}
-                disabled={loading}
-                placeholder="Code à 64 caractères"
-              />
-
-              <div>
-                <label htmlFor="new-password" className="block text-xs font-semibold text-gray-300 mb-1.5">
-                  Nouveau mot de passe
-                </label>
-                <div className="relative">
-                  <input
-                    id="new-password"
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    required
-                    minLength={8}
-                    maxLength={128}
-                    autoComplete="new-password"
-                    placeholder="Au moins 8 caractères"
-                    className="w-full bg-white/[0.05] border border-white/[0.1] rounded-xl px-4 py-3 pr-10 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#ffcf00]/50 focus:ring-1 focus:ring-[#ffcf00]/20 transition-all"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300"
-                    aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
-                  >
-                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="confirm-password" className="block text-xs font-semibold text-gray-300 mb-1.5">
-                  Confirmer le mot de passe
-                </label>
+              <label htmlFor="new-password" className="block text-[11px] font-bold uppercase tracking-wider text-gray-300 mb-1.5">
+                Nouveau mot de passe
+              </label>
+              <div className="relative">
                 <input
-                  id="confirm-password"
+                  id="new-password"
                   type={showPassword ? 'text' : 'password'}
-                  value={confirm}
-                  onChange={(event) => setConfirm(event.target.value)}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
                   required
                   minLength={8}
                   maxLength={128}
                   autoComplete="new-password"
-                  placeholder="Répétez le mot de passe"
-                  className="w-full bg-white/[0.05] border border-white/[0.1] rounded-xl px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#ffcf00]/50 focus:ring-1 focus:ring-[#ffcf00]/20 transition-all"
+                  placeholder="Au moins 8 caractères"
+                  className="w-full px-4 py-3 pr-10 rounded-xl text-white placeholder-gray-500 bg-white/[0.05] border border-white/[0.14] focus:border-[#ffcf00] focus:bg-white/[0.08] outline-none text-sm transition-all duration-200"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-white transition-colors"
+                  aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
               </div>
+            </div>
 
-              {error && (
-                <div className="bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3">
-                  <p className="text-xs text-red-400 font-medium">{error}</p>
-                </div>
-              )}
+            <div>
+              <label htmlFor="confirm-password" className="block text-[11px] font-bold uppercase tracking-wider text-gray-300 mb-1.5">
+                Confirmer le mot de passe
+              </label>
+              <input
+                id="confirm-password"
+                type={showPassword ? 'text' : 'password'}
+                value={confirm}
+                onChange={(event) => setConfirm(event.target.value)}
+                required
+                minLength={8}
+                maxLength={128}
+                autoComplete="new-password"
+                placeholder="Répétez le mot de passe"
+                className="w-full px-4 py-3 rounded-xl text-white placeholder-gray-500 bg-white/[0.05] border border-white/[0.14] focus:border-[#ffcf00] focus:bg-white/[0.08] outline-none text-sm transition-all duration-200"
+              />
+            </div>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-3.5 px-5 rounded-2xl font-black text-[#141319] bg-[#ffcf00] hover:bg-[#ffd924] active:bg-[#e6ba00] transition-all duration-200 shadow-lg shadow-yellow-500/10 disabled:opacity-50 text-sm"
-              >
-                {loading ? 'Mise à jour…' : 'Définir le nouveau mot de passe'}
-              </button>
-            </form>
+            {error && (
+              <div className="p-3 rounded-xl bg-[#f03654]/15 border-l-4 border-l-[#f03654] border-y border-r border-white/10 text-white text-xs font-semibold">
+                {error}
+              </div>
+            )}
 
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3.5 px-5 rounded-2xl font-black text-[#141319] bg-[#ffcf00] hover:bg-[#ffd924] active:bg-[#e6ba00] transition-all duration-200 shadow-lg shadow-yellow-500/10 flex items-center justify-center space-x-2 disabled:opacity-50 text-sm"
+            >
+              <span>{loading ? 'Mise à jour…' : 'Définir le nouveau mot de passe'}</span>
+              {!loading && <ArrowRight size={16} />}
+            </button>
+          </form>
+
+          <div className="pt-5 text-center">
             <button
               type="button"
               onClick={() => navigate('/auth')}
-              className="w-full text-xs text-gray-500 hover:text-gray-300 transition-colors text-center"
+              className="text-xs text-gray-400 hover:text-white underline font-semibold transition-colors"
             >
               Retour à la connexion
             </button>
-          </>
-        )}
-      </div>
-    </div>
+          </div>
+        </>
+      )}
+    </AuthPageShell>
   )
 }

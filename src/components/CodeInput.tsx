@@ -45,7 +45,7 @@ export default function CodeInput({
 
   return (
     <div className="space-y-2">
-      <label htmlFor={id} className="block text-xs font-semibold text-gray-300 mb-1.5">
+      <label htmlFor={id} className="block text-[11px] font-bold uppercase tracking-wider text-gray-300 mb-1.5">
         {label}
       </label>
       <input
@@ -64,7 +64,7 @@ export default function CodeInput({
         spellCheck={false}
         disabled={disabled}
         placeholder={placeholder}
-        className="w-full bg-white/[0.05] border border-white/[0.1] rounded-xl px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#ffcf00]/50 focus:ring-1 focus:ring-[#ffcf00]/20 transition-all font-mono disabled:opacity-50"
+        className="w-full px-4 py-3 rounded-xl text-white placeholder-gray-500 bg-white/[0.05] border border-white/[0.14] focus:border-[#ffcf00] focus:bg-white/[0.08] outline-none text-sm transition-all duration-200 font-mono disabled:opacity-50"
       />
       <div className="flex gap-2">
         <button

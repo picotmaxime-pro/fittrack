@@ -1,25 +1,20 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CheckCircle, XCircle, Loader2, Mail } from 'lucide-react'
+import { ArrowRight, CheckCircle, XCircle, Loader2, Mail } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import CodeInput from '../components/CodeInput'
+import AuthPageShell from '../components/AuthLayout'
 import { extractSecureLinkToken } from '../lib/secureLink'
 
 export default function VerifyEmail() {
   const navigate = useNavigate()
+  const autoSubmitStarted = useRef(false)
   const [code, setCode] = useState('')
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [message, setMessage] = useState('')
 
-  useEffect(() => {
-    // Un lien sécurisé préremplit le code, mais ne le consomme jamais automatiquement.
-    const token = extractSecureLinkToken()
-    if (token) setCode(token)
-  }, [])
-
-  const verify = async (event: React.FormEvent) => {
-    event.preventDefault()
-    const cleanCode = code.trim()
+  const verify = async (rawCode: string) => {
+    const cleanCode = rawCode.trim()
     if (!/^[a-f0-9]{64}$/i.test(cleanCode)) {
       setStatus('error')
       setMessage('Saisissez le code complet reçu par e-mail.')
@@ -42,45 +37,50 @@ export default function VerifyEmail() {
     }, 1500)
   }
 
+  useEffect(() => {
+    const token = extractSecureLinkToken()
+    if (!token || autoSubmitStarted.current) return
+
+    // Un lien cliqué dans l’e-mail valide directement l’adresse. Le POST reste
+    // protégé par CSRF et le jeton reste à usage unique, haché et expirant.
+    autoSubmitStarted.current = true
+    setCode(token)
+    void verify(token)
+  }, [])
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault()
+    void verify(code)
+  }
+
+  const isSuccess = status === 'success'
+  const icon = status === 'loading' ? (
+    <Loader2 size={24} className="text-[#ffcf00] animate-spin" />
+  ) : isSuccess ? (
+    <CheckCircle size={24} className="text-green-400" />
+  ) : status === 'error' ? (
+    <XCircle size={24} className="text-red-400" />
+  ) : (
+    <Mail size={24} className="text-[#ffcf00]" />
+  )
+
   return (
-    <div className="min-h-screen bg-[#1D1C24] flex items-center justify-center p-4">
-      <div className="w-full max-w-sm bg-[#26242F] border border-white/[0.08] rounded-3xl p-8 space-y-6 shadow-2xl">
-        <div className="flex items-center justify-center space-x-2.5">
-          <span className="text-xl font-black tracking-widest text-white">FIT</span>
-          <span className="text-xl font-black tracking-widest text-[#ffcf00]">TRACK</span>
+    <AuthPageShell
+      title={isSuccess ? 'Email confirmé !' : 'Vérifiez votre adresse e-mail'}
+      description={isSuccess
+        ? 'Votre adresse est vérifiée. Redirection vers votre tableau de bord…'
+        : status === 'loading'
+          ? 'Validation automatique depuis votre e-mail en cours…'
+          : 'Cliquez sur le lien de votre e-mail pour valider automatiquement, ou collez le code ci-dessous.'}
+      icon={icon}
+    >
+      {isSuccess ? (
+        <div className="rounded-xl px-4 py-3 bg-emerald-500/15 border-l-4 border-l-emerald-500 border-y border-r border-white/10">
+          <p className="text-xs text-emerald-300 font-semibold">{message}</p>
         </div>
-
-        <div className="flex justify-center">
-          {status === 'loading' ? (
-            <div className="w-16 h-16 rounded-2xl bg-[#ffcf00]/10 border border-[#ffcf00]/20 flex items-center justify-center">
-              <Loader2 size={28} className="text-[#ffcf00] animate-spin" />
-            </div>
-          ) : status === 'success' ? (
-            <div className="w-16 h-16 rounded-2xl bg-green-500/10 border border-green-500/20 flex items-center justify-center">
-              <CheckCircle size={28} className="text-green-400" />
-            </div>
-          ) : status === 'error' ? (
-            <div className="w-16 h-16 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center">
-              <XCircle size={28} className="text-red-400" />
-            </div>
-          ) : (
-            <div className="w-16 h-16 rounded-2xl bg-[#ffcf00]/10 border border-[#ffcf00]/20 flex items-center justify-center">
-              <Mail size={28} className="text-[#ffcf00]" />
-            </div>
-          )}
-        </div>
-
-        <div className="text-center">
-          <h1 className="text-xl font-extrabold text-white mb-2">
-            {status === 'success' ? 'Email confirmé !' : 'Vérifiez votre adresse email'}
-          </h1>
-          <p className="text-sm text-gray-400 leading-relaxed">
-            Ouvre le lien sécurisé reçu ou saisis le code à 64 caractères. Le jeton sera utilisé uniquement après ta confirmation.
-          </p>
-        </div>
-
-        {status !== 'success' && (
-          <form onSubmit={verify} className="space-y-4">
+      ) : (
+        <>
+          <form onSubmit={handleSubmit} className="space-y-4 text-left">
             <CodeInput
               id="verification-code"
               label="Code de vérification"
@@ -89,31 +89,31 @@ export default function VerifyEmail() {
               disabled={status === 'loading'}
             />
             {message && (
-              <div className={`rounded-xl px-4 py-3 border ${status === 'error' ? 'bg-red-500/10 border-red-500/20' : 'bg-[#ffcf00]/10 border-[#ffcf00]/20'}`}>
-                <p className={`text-xs ${status === 'error' ? 'text-red-400' : 'text-[#ffcf00]'}`}>{message}</p>
+              <div className={`p-3 rounded-xl border-y border-r border-white/10 text-xs font-semibold border-l-4 ${status === 'error' ? 'bg-[#f03654]/15 border-l-[#f03654] text-white' : 'bg-[#ffcf00]/10 border-l-[#ffcf00] text-[#ffcf00]'}`}>
+                {message}
               </div>
             )}
             <button
               type="submit"
               disabled={status === 'loading'}
-              className="w-full py-3 px-5 rounded-2xl font-black text-[#141319] bg-[#ffcf00] hover:bg-[#ffd924] transition-all duration-200 text-sm disabled:opacity-50"
+              className="w-full py-3.5 px-5 rounded-2xl font-black text-[#141319] bg-[#ffcf00] hover:bg-[#ffd924] active:bg-[#e6ba00] transition-all duration-200 shadow-lg shadow-yellow-500/10 flex items-center justify-center space-x-2 disabled:opacity-50 text-sm"
             >
-              {status === 'loading' ? 'Vérification…' : 'Vérifier mon email'}
+              <span>{status === 'loading' ? 'Vérification…' : 'Vérifier mon adresse e-mail'}</span>
+              {status !== 'loading' && <ArrowRight size={16} />}
             </button>
           </form>
-        )}
 
-        {status === 'success' && <p className="text-center text-xs text-gray-500">Redirection automatique…</p>}
-        {status !== 'success' && (
-          <button
-            type="button"
-            onClick={() => navigate('/auth')}
-            className="w-full text-xs text-gray-500 hover:text-gray-300 transition-colors text-center"
-          >
-            Retour à la connexion
-          </button>
-        )}
-      </div>
-    </div>
+          <div className="pt-5 text-center">
+            <button
+              type="button"
+              onClick={() => navigate('/auth')}
+              className="text-xs text-gray-400 hover:text-white underline font-semibold transition-colors"
+            >
+              Retour à la connexion
+            </button>
+          </div>
+        </>
+      )}
+    </AuthPageShell>
   )
 }

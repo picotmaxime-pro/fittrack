@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { supabase } from '../lib/supabase'
 import CodeInput from '../components/CodeInput'
+import { AuthLogo } from '../components/AuthLayout'
 import { Eye, EyeOff, ArrowRight, ArrowLeft, Mail, RefreshCw } from 'lucide-react'
 
 export default function Auth() {
@@ -106,20 +107,19 @@ export default function Auth() {
 
   // ─── Écran intermédiaire : email de vérification / reset envoyé ────────────
   const renderEmailSentScreen = () => (
-    <div className="flex flex-col items-center text-center space-y-5 py-4">
-      <div className="w-16 h-16 rounded-2xl bg-[#ffcf00]/10 border border-[#ffcf00]/20 flex items-center justify-center">
-        {emailSent === 'verification'
-          ? <Mail size={28} className="text-[#ffcf00]" />
-          : <Mail size={28} className="text-[#ffcf00]" />
-        }
-      </div>
+    <div className="space-y-5 py-4 text-left">
       <div>
-        <h2 className="text-lg font-extrabold text-white mb-1">
-          {emailSent === 'verification' ? 'Vérifiez votre email' : 'Code envoyé !'}
-        </h2>
-        <p className="text-xs text-gray-400 leading-relaxed max-w-xs mx-auto">
+        <div className="flex items-center space-x-3 mb-3">
+          <div className="w-12 h-12 shrink-0 rounded-2xl bg-[#ffcf00]/10 border border-[#ffcf00]/20 flex items-center justify-center">
+            <Mail size={24} className="text-[#ffcf00]" />
+          </div>
+          <h2 className="text-xl font-extrabold text-white">
+            {emailSent === 'verification' ? 'Vérifiez votre adresse e-mail' : 'Code envoyé !'}
+          </h2>
+        </div>
+        <p className="text-xs text-gray-400 leading-relaxed">
           {emailSent === 'verification'
-            ? <>Ouvre le lien sécurisé reçu ou saisis le code ci-dessous. Il est à usage unique.</>
+            ? <>Cliquez sur le lien reçu pour vérifier automatiquement, ou collez le code ci-dessous. Il est à usage unique.</>
             : <>Si un compte existe pour <span className="text-white font-semibold">{email}</span>, une tentative d’envoi a été effectuée. Consulte ta boîte mail ou réessaie plus tard.</>
           }
         </p>
@@ -140,9 +140,10 @@ export default function Auth() {
           <button
             type="submit"
             disabled={verifyingCode}
-            className="w-full py-3 px-4 rounded-xl font-black text-sm text-[#141319] bg-[#ffcf00] hover:bg-[#ffd924] transition-colors disabled:opacity-50"
+            className="w-full py-3.5 px-5 rounded-2xl font-black text-sm text-[#141319] bg-[#ffcf00] hover:bg-[#ffd924] active:bg-[#e6ba00] transition-all duration-200 shadow-lg shadow-yellow-500/10 flex items-center justify-center space-x-2 disabled:opacity-50"
           >
-            {verifyingCode ? 'Vérification…' : 'Vérifier mon adresse e-mail'}
+            <span>{verifyingCode ? 'Vérification…' : 'Vérifier mon adresse e-mail'}</span>
+            {!verifyingCode && <ArrowRight size={16} />}
           </button>
         </form>
       )}
@@ -208,21 +209,7 @@ export default function Auth() {
       <div className="text-left mb-6">
         {!isMobile && (
           <>
-            <div className="flex items-center space-x-3.5 mb-6">
-              <img
-                src="/logo/main-logo.jpg"
-                alt="FitTrack Logo"
-                className="w-14 h-14 rounded-2xl object-cover shadow-lg border-2 border-[#ffcf00]"
-              />
-              <div>
-                <span className="text-3xl font-black tracking-widest text-white block">
-                  FITTRACK
-                </span>
-                <span className="text-[10px] font-black uppercase tracking-widest text-[#ffcf00]">
-                  Performance & Musculation
-                </span>
-              </div>
-            </div>
+            <AuthLogo />
 
             <div className="mb-6 space-y-1.5">
               <h2 className="text-2xl xl:text-3xl font-black text-white tracking-tight">
@@ -434,14 +421,7 @@ export default function Auth() {
 
         {/* Partie Haute Mobile : Pill Liquid Glass avec exactement la même couleur et matière */}
         <div className="relative z-10 p-4 pt-6">
-          <div className="inline-flex items-center space-x-2.5 px-4 py-2 rounded-full liquid-glass border border-white/15 shadow-2xl">
-            <img
-              src="/logo/main-logo.jpg"
-              alt="FitTrack Logo"
-              className="w-7 h-7 rounded-lg object-cover border border-[#ffcf00]/40"
-            />
-            <span className="text-xs font-black tracking-widest text-white">FITTRACK</span>
-          </div>
+          <AuthLogo compact />
         </div>
 
         {/* Espace central dégagé : l'athlète et son mouvement sont mis en valeur à 100% */}

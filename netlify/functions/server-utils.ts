@@ -612,34 +612,58 @@ function emailLayout(
   validity: string,
   actionUrl = url,
   actionLabel = 'Ouvrir FitTrack',
+  instruction = 'Saisissez le code dans le formulaire FitTrack.',
 ): string {
   const safeUrl = escapeHtml(url)
   const safeActionUrl = escapeHtml(actionUrl)
   const safeActionLabel = escapeHtml(actionLabel)
   const safeCode = escapeHtml(code)
+  let logoUrl = '/logo/main-logo.jpg'
+  try {
+    logoUrl = `${new URL(url).origin}/logo/main-logo.jpg`
+  } catch {
+    // L’URL est générée par l’API ; ce repli évite de bloquer un envoi de test.
+  }
+  const safeLogoUrl = escapeHtml(logoUrl)
+
   return `<!DOCTYPE html>
 <html lang="fr">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#1D1C24;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif">
-  <table width="100%" cellpadding="0" cellspacing="0" style="background:#1D1C24;padding:40px 0">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+</head>
+<body style="margin:0;padding:0;background:#1D1C24;font-family:'Plus Jakarta Sans','Segoe UI',Arial,sans-serif">
+  <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:#1D1C24;padding:32px 16px">
     <tr><td align="center">
-      <table width="560" cellpadding="0" cellspacing="0" style="background:#26242F;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,0.08)">
-        <tr><td style="background:linear-gradient(135deg,#1D1C24 0%,#2A2835 100%);padding:32px 40px;text-align:center;border-bottom:1px solid rgba(255,207,0,0.2)">
-          <span style="font-size:28px;font-weight:900;letter-spacing:4px;color:#ffffff">FIT</span><span style="font-size:28px;font-weight:900;letter-spacing:4px;color:#ffcf00">TRACK</span>
-          <p style="color:#9CA3AF;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin:6px 0 0">Performance &amp; Musculation</p>
+      <table width="560" cellpadding="0" cellspacing="0" role="presentation" style="width:100%;max-width:560px;background:#26242F;border-radius:24px;overflow:hidden;border:1px solid rgba(255,255,255,0.14)">
+        <tr><td style="background:#1D1C24;padding:28px 32px;text-align:center;border-bottom:1px solid rgba(255,207,0,0.2)">
+          <table cellpadding="0" cellspacing="0" role="presentation" style="margin:0 auto">
+            <tr>
+              <td style="padding-right:14px;vertical-align:middle">
+                <img src="${safeLogoUrl}" width="56" height="56" alt="FitTrack" style="display:block;width:56px;height:56px;border:2px solid #ffcf00;border-radius:16px;object-fit:cover">
+              </td>
+              <td style="vertical-align:middle;text-align:left">
+                <span style="font-size:28px;font-weight:800;letter-spacing:4px;color:#ffffff">FITTRACK</span><br>
+                <span style="font-size:10px;font-weight:700;letter-spacing:2px;color:#ffcf00;text-transform:uppercase">Performance &amp; Musculation</span>
+              </td>
+            </tr>
+          </table>
         </td></tr>
-        <tr><td style="padding:40px">
-          <h2 style="color:#ffffff;font-size:22px;font-weight:800;margin:0 0 12px">${escapeHtml(title)}</h2>
-          <p style="color:#9CA3AF;font-size:14px;line-height:1.6;margin:0 0 24px">${escapeHtml(description)}</p>
-          <p style="color:#ffffff;font-size:28px;font-weight:900;letter-spacing:6px;text-align:center;background:#1D1C24;border:1px solid rgba(255,207,0,0.35);border-radius:12px;padding:18px;margin:0 0 24px">${safeCode}</p>
+        <tr><td style="padding:32px 36px">
+          <h2 style="color:#ffffff;font-size:24px;font-weight:800;line-height:1.25;margin:0 0 12px">${escapeHtml(title)}</h2>
+          <p style="color:#D1D5DB;font-size:14px;line-height:1.6;margin:0 0 24px">${escapeHtml(description)}</p>
+          <p style="color:#ffffff;font-size:16px;font-weight:700;letter-spacing:2px;line-height:1.6;text-align:center;word-break:break-all;background:#1D1C24;border:1px solid rgba(255,207,0,0.35);border-radius:16px;padding:18px;margin:0 0 24px;font-family:'Courier New',monospace">${safeCode}</p>
           <div style="text-align:center;margin:0 0 24px">
-            <a href="${safeActionUrl}" style="display:inline-block;background:#ffcf00;color:#141319;font-weight:900;font-size:15px;padding:14px 36px;border-radius:12px;text-decoration:none;letter-spacing:0.5px">${safeActionLabel} →</a>
+            <a href="${safeActionUrl}" style="display:inline-block;background:#ffcf00;color:#141319;font-weight:800;font-size:14px;padding:14px 28px;border-radius:16px;text-decoration:none">${safeActionLabel} →</a>
           </div>
-          <p style="color:#6B7280;font-size:12px;line-height:1.6;margin:0 0 8px">Ce code est valable <strong style="color:#9CA3AF">${escapeHtml(validity)}</strong>. Saisissez-le dans le formulaire FitTrack. Ne le partagez avec personne.</p>
-          <p style="color:#4B5563;font-size:11px;margin:0">Si le bouton ne fonctionne pas, ouvrez <a href="${safeActionUrl}" style="color:#ffcf00">${safeUrl}</a> dans votre navigateur.</p>
+          <p style="color:#9CA3AF;font-size:12px;line-height:1.6;margin:0 0 8px">${escapeHtml(instruction)} Ce code est valable <strong style="color:#D1D5DB">${escapeHtml(validity)}</strong> et à usage unique. Ne le partagez avec personne.</p>
+          <p style="color:#6B7280;font-size:11px;line-height:1.6;margin:0">Si le bouton ne fonctionne pas, ouvrez <a href="${safeActionUrl}" style="color:#ffcf00">${safeUrl}</a> dans votre navigateur.</p>
         </td></tr>
-        <tr><td style="padding:20px 40px;border-top:1px solid rgba(255,255,255,0.06);text-align:center">
-          <p style="color:#4B5563;font-size:11px;margin:0">© 2026 FitTrack — Tous droits réservés</p>
+        <tr><td style="padding:20px 36px;border-top:1px solid rgba(255,255,255,0.06);text-align:center">
+          <p style="color:#6B7280;font-size:11px;margin:0">© 2026 FitTrack — Tous droits réservés</p>
         </td></tr>
       </table>
     </td></tr>
@@ -650,24 +674,26 @@ function emailLayout(
 
 export function emailVerificationTemplate(url: string, code: string, actionUrl?: string): string {
   return emailLayout(
-    'Confirmez votre adresse email',
-    'Bienvenue sur FitTrack ! Ouvre le lien sécurisé ou saisis le code ci-dessous pour finaliser la création de votre compte.',
+    'Confirmez votre adresse e-mail',
+    'Bienvenue sur FitTrack ! Cliquez sur le bouton ci-dessous pour vérifier automatiquement votre adresse e-mail.',
     url,
     code,
     '24 heures',
     actionUrl,
     'Vérifier mon adresse e-mail',
+    'Vous pouvez aussi coller le code dans FitTrack pour finaliser la création de votre compte.',
   )
 }
 
 export function passwordResetTemplate(url: string, code: string, actionUrl?: string): string {
   return emailLayout(
     'Réinitialisez votre mot de passe',
-    'Vous avez demandé une réinitialisation de votre mot de passe FitTrack. Ouvre le lien sécurisé ou saisis ce code pour en créer un nouveau.',
+    'Vous avez demandé une réinitialisation de votre mot de passe FitTrack. Ouvrez le lien pour choisir un nouveau mot de passe.',
     url,
     code,
     '1 heure',
     actionUrl,
     'Réinitialiser mon mot de passe',
+    'Le lien ouvre FitTrack ; votre mot de passe ne sera pas modifié sans votre confirmation.',
   )
 }

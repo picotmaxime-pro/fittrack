@@ -1,7 +1,8 @@
 // Les clients e-mail peuvent supprimer le fragment (#token=...) ou suivre
 // une redirection qui le perd. On accepte donc aussi ?token=..., puis on retire
-// immédiatement le jeton de l'URL. Aucun appel API n'est fait ici : la
-// consommation du jeton exige toujours une action explicite de l'utilisateur.
+// immédiatement le jeton de l'URL. Aucun appel API n'est fait ici : la page de
+// vérification peut valider automatiquement, tandis que la réinitialisation
+// du mot de passe exige toujours une confirmation explicite.
 export function extractSecureLinkToken(): string | null {
   if (typeof window === 'undefined') return null
 

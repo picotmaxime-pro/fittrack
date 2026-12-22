@@ -245,7 +245,7 @@ export default async function handler(req: Request) {
       return jsonResponse({ data: { user: { id: user.id, email: user.email } }, error: null })
     }
 
-    // 6. Vérification d’email par code, sans jeton dans l’URL.
+    // 6. Vérification d’email par code ou lien sécurisé, jeton dans le corps POST.
     if (pathname === '/api/auth/verify-email' && req.method === 'POST') {
       const limited = authRateLimit()
       if (limited) return limited
