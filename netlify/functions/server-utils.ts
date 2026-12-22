@@ -604,8 +604,18 @@ function escapeHtml(value: string): string {
   })[character] || character)
 }
 
-function emailLayout(title: string, description: string, url: string, code: string, validity: string): string {
+function emailLayout(
+  title: string,
+  description: string,
+  url: string,
+  code: string,
+  validity: string,
+  actionUrl = url,
+  actionLabel = 'Ouvrir FitTrack',
+): string {
   const safeUrl = escapeHtml(url)
+  const safeActionUrl = escapeHtml(actionUrl)
+  const safeActionLabel = escapeHtml(actionLabel)
   const safeCode = escapeHtml(code)
   return `<!DOCTYPE html>
 <html lang="fr">
@@ -623,7 +633,7 @@ function emailLayout(title: string, description: string, url: string, code: stri
           <p style="color:#9CA3AF;font-size:14px;line-height:1.6;margin:0 0 24px">${escapeHtml(description)}</p>
           <p style="color:#ffffff;font-size:28px;font-weight:900;letter-spacing:6px;text-align:center;background:#1D1C24;border:1px solid rgba(255,207,0,0.35);border-radius:12px;padding:18px;margin:0 0 24px">${safeCode}</p>
           <div style="text-align:center;margin:0 0 24px">
-            <a href="${safeUrl}" style="display:inline-block;background:#ffcf00;color:#141319;font-weight:900;font-size:15px;padding:14px 36px;border-radius:12px;text-decoration:none;letter-spacing:0.5px">Ouvrir FitTrack →</a>
+            <a href="${safeActionUrl}" style="display:inline-block;background:#ffcf00;color:#141319;font-weight:900;font-size:15px;padding:14px 36px;border-radius:12px;text-decoration:none;letter-spacing:0.5px">${safeActionLabel} →</a>
           </div>
           <p style="color:#6B7280;font-size:12px;line-height:1.6;margin:0 0 8px">Ce code est valable <strong style="color:#9CA3AF">${escapeHtml(validity)}</strong>. Saisissez-le dans le formulaire FitTrack. Ne le partagez avec personne.</p>
           <p style="color:#4B5563;font-size:11px;margin:0">Si le bouton ne fonctionne pas, ouvrez ${safeUrl} dans votre navigateur.</p>
@@ -638,22 +648,26 @@ function emailLayout(title: string, description: string, url: string, code: stri
 </html>`
 }
 
-export function emailVerificationTemplate(url: string, code: string): string {
+export function emailVerificationTemplate(url: string, code: string, actionUrl?: string): string {
   return emailLayout(
     'Confirmez votre adresse email',
-    'Bienvenue sur FitTrack ! Saisissez le code ci-dessous pour finaliser la création de votre compte.',
+    'Bienvenue sur FitTrack ! Ouvre le lien sécurisé ou saisis le code ci-dessous pour finaliser la création de votre compte.',
     url,
     code,
     '24 heures',
+    actionUrl,
+    'Vérifier mon adresse e-mail',
   )
 }
 
-export function passwordResetTemplate(url: string, code: string): string {
+export function passwordResetTemplate(url: string, code: string, actionUrl?: string): string {
   return emailLayout(
     'Réinitialisez votre mot de passe',
-    'Vous avez demandé une réinitialisation de votre mot de passe FitTrack. Saisissez ce code pour en créer un nouveau.',
+    'Vous avez demandé une réinitialisation de votre mot de passe FitTrack. Ouvre le lien sécurisé ou saisis ce code pour en créer un nouveau.',
     url,
     code,
     '1 heure',
+    actionUrl,
+    'Réinitialiser mon mot de passe',
   )
 }

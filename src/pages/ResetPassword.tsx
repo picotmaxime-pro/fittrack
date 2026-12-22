@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, CheckCircle, Lock, KeyRound } from 'lucide-react'
+import { Eye, EyeOff, CheckCircle, Lock } from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import CodeInput from '../components/CodeInput'
+import { extractSecureLinkToken } from '../lib/secureLink'
 
 export default function ResetPassword() {
   const navigate = useNavigate()
@@ -14,10 +16,9 @@ export default function ResetPassword() {
   const [success, setSuccess] = useState(false)
 
   useEffect(() => {
-    // Ne jamais conserver un ancien jeton dans l’URL ou le stockage local.
-    if (window.location.search) {
-      window.history.replaceState({}, '', window.location.pathname)
-    }
+    // Le lien sécurisé préremplit le code, mais ne le consomme pas automatiquement.
+    const token = extractSecureLinkToken()
+    if (token) setCode(token)
   }, [])
 
   const handleSubmit = async (event: React.FormEvent) => {
@@ -77,30 +78,18 @@ export default function ResetPassword() {
                 <Lock size={20} className="text-[#ffcf00]" />
               </div>
               <h1 className="text-xl font-extrabold text-white mb-1">Réinitialiser le mot de passe</h1>
-              <p className="text-xs text-gray-400">Saisissez le code reçu par e-mail, puis choisissez un nouveau mot de passe.</p>
+              <p className="text-xs text-gray-400">Ouvre le lien sécurisé reçu ou saisis le code, puis choisis un nouveau mot de passe.</p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label htmlFor="reset-code" className="block text-xs font-semibold text-gray-300 mb-1.5">
-                  Code de réinitialisation
-                </label>
-                <div className="relative">
-                  <KeyRound size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
-                  <input
-                    id="reset-code"
-                    value={code}
-                    onChange={(event) => setCode(event.target.value)}
-                    required
-                    minLength={64}
-                    maxLength={64}
-                    autoComplete="one-time-code"
-                    spellCheck={false}
-                    placeholder="Code à 64 caractères"
-                    className="w-full bg-white/[0.05] border border-white/[0.1] rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#ffcf00]/50 focus:ring-1 focus:ring-[#ffcf00]/20 transition-all font-mono"
-                  />
-                </div>
-              </div>
+              <CodeInput
+                id="reset-code"
+                label="Code de réinitialisation"
+                value={code}
+                onChange={setCode}
+                disabled={loading}
+                placeholder="Code à 64 caractères"
+              />
 
               <div>
                 <label htmlFor="new-password" className="block text-xs font-semibold text-gray-300 mb-1.5">

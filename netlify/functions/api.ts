@@ -173,10 +173,15 @@ export default async function handler(req: Request) {
       if (!newUser) return errorResponse('Inscription impossible.', 500)
 
       const appUrl = getAppUrl(req)
+      const verifyUrl = `${appUrl}/verify-email`
       const emailResult = await sendEmail({
         to: email,
         subject: 'FitTrack — Confirmez votre adresse email',
-        html: emailVerificationTemplate(`${appUrl}/verify-email`, verificationToken),
+        html: emailVerificationTemplate(
+          verifyUrl,
+          verificationToken,
+          `${verifyUrl}#token=${encodeURIComponent(verificationToken)}`,
+        ),
       })
       if (!emailResult.ok) {
         console.error('Envoi du email de vérification impossible')
@@ -316,10 +321,15 @@ export default async function handler(req: Request) {
       `
       if (inserted.length === 1) {
         const appUrl = getAppUrl(req)
+        const verifyUrl = `${appUrl}/verify-email`
         const emailResult = await sendEmail({
           to: email,
           subject: 'FitTrack — Nouveau code de vérification',
-          html: emailVerificationTemplate(`${appUrl}/verify-email`, verificationToken),
+          html: emailVerificationTemplate(
+            verifyUrl,
+            verificationToken,
+            `${verifyUrl}#token=${encodeURIComponent(verificationToken)}`,
+          ),
         })
         if (!emailResult.ok) console.error('Envoi du email de vérification impossible')
       }
@@ -355,10 +365,15 @@ export default async function handler(req: Request) {
         `
         if (inserted.length === 1) {
           const appUrl = getAppUrl(req)
+          const resetUrl = `${appUrl}/reset-password`
           const emailResult = await sendEmail({
             to: email,
             subject: 'FitTrack — Réinitialisation de votre mot de passe',
-            html: passwordResetTemplate(`${appUrl}/reset-password`, resetToken),
+            html: passwordResetTemplate(
+              resetUrl,
+              resetToken,
+              `${resetUrl}#token=${encodeURIComponent(resetToken)}`,
+            ),
           })
           if (!emailResult.ok) console.error('Envoi du email de réinitialisation impossible')
         }

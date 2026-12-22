@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CheckCircle, XCircle, Loader2, Mail } from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import CodeInput from '../components/CodeInput'
+import { extractSecureLinkToken } from '../lib/secureLink'
 
 export default function VerifyEmail() {
   const navigate = useNavigate()
@@ -9,11 +11,10 @@ export default function VerifyEmail() {
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [message, setMessage] = useState('')
 
-  // Les anciens liens avec paramètres sont nettoyés sans jamais lire leur jeton.
   useEffect(() => {
-    if (window.location.search) {
-      window.history.replaceState({}, '', window.location.pathname)
-    }
+    // Un lien sécurisé préremplit le code, mais ne le consomme jamais automatiquement.
+    const token = extractSecureLinkToken()
+    if (token) setCode(token)
   }, [])
 
   const verify = async (event: React.FormEvent) => {
@@ -74,29 +75,19 @@ export default function VerifyEmail() {
             {status === 'success' ? 'Email confirmé !' : 'Vérifiez votre adresse email'}
           </h1>
           <p className="text-sm text-gray-400 leading-relaxed">
-            Saisissez le code à 64 caractères reçu par e-mail. Il est valable 24 heures et à usage unique.
+            Ouvre le lien sécurisé reçu ou saisis le code à 64 caractères. Le jeton sera utilisé uniquement après ta confirmation.
           </p>
         </div>
 
         {status !== 'success' && (
           <form onSubmit={verify} className="space-y-4">
-            <div>
-              <label htmlFor="verification-code" className="block text-xs font-semibold text-gray-300 mb-1.5">
-                Code de vérification
-              </label>
-              <input
-                id="verification-code"
-                value={code}
-                onChange={(event) => setCode(event.target.value)}
-                required
-                minLength={64}
-                maxLength={64}
-                autoComplete="one-time-code"
-                spellCheck={false}
-                placeholder="Collez votre code ici"
-                className="w-full bg-white/[0.05] border border-white/[0.1] rounded-xl px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#ffcf00]/50 focus:ring-1 focus:ring-[#ffcf00]/20 transition-all font-mono"
-              />
-            </div>
+            <CodeInput
+              id="verification-code"
+              label="Code de vérification"
+              value={code}
+              onChange={setCode}
+              disabled={status === 'loading'}
+            />
             {message && (
               <div className={`rounded-xl px-4 py-3 border ${status === 'error' ? 'bg-red-500/10 border-red-500/20' : 'bg-[#ffcf00]/10 border-[#ffcf00]/20'}`}>
                 <p className={`text-xs ${status === 'error' ? 'text-red-400' : 'text-[#ffcf00]'}`}>{message}</p>

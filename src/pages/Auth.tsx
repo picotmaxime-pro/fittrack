@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { supabase } from '../lib/supabase'
+import CodeInput from '../components/CodeInput'
 import { Eye, EyeOff, ArrowRight, ArrowLeft, Mail, RefreshCw } from 'lucide-react'
 
 export default function Auth() {
@@ -18,14 +19,38 @@ export default function Auth() {
   const [emailSent, setEmailSent] = useState<'verification' | 'reset' | null>(null)
   const [resendLoading, setResendLoading] = useState(false)
   const [resendMessage, setResendMessage] = useState('')
+  const [verificationCode, setVerificationCode] = useState('')
+  const [verificationError, setVerificationError] = useState('')
+  const [verifyingCode, setVerifyingCode] = useState(false)
 
   if (user) {
     return <Navigate to="/" replace />
   }
 
+  const handleVerifyCode = async (event: React.FormEvent) => {
+    event.preventDefault()
+    setVerificationError('')
+    const cleanCode = verificationCode.trim()
+    if (!/^[a-f0-9]{64}$/i.test(cleanCode)) {
+      setVerificationError('Saisis le code complet reçu par e-mail.')
+      return
+    }
+
+    setVerifyingCode(true)
+    const { error } = await supabase.auth.verifyEmail(cleanCode)
+    if (error) {
+      setVerificationError(error.message || 'Code invalide ou expiré. Demande un nouveau code.')
+      setVerifyingCode(false)
+      return
+    }
+    window.location.href = '/'
+  }
+
   const handleResendVerification = async () => {
     setResendLoading(true)
     setResendMessage('')
+    setVerificationError('')
+    setVerificationCode('')
     try {
       const { data, error } = await supabase.auth.resendVerification(email)
       if (error) {
@@ -94,11 +119,42 @@ export default function Auth() {
         </h2>
         <p className="text-xs text-gray-400 leading-relaxed max-w-xs mx-auto">
           {emailSent === 'verification'
-            ? <>Si cette adresse correspond à un compte non vérifié, consulte ta boîte mail ou utilise le bouton ci-dessous.</>
+            ? <>Ouvre le lien sécurisé reçu ou saisis le code ci-dessous. Il est à usage unique.</>
             : <>Si un compte existe pour <span className="text-white font-semibold">{email}</span>, une tentative d’envoi a été effectuée. Consulte ta boîte mail ou réessaie plus tard.</>
           }
         </p>
       </div>
+
+      {emailSent === 'verification' && (
+        <form onSubmit={handleVerifyCode} className="w-full space-y-3 text-left">
+          <CodeInput
+            id="auth-verification-code"
+            label="Code de vérification"
+            value={verificationCode}
+            onChange={setVerificationCode}
+            disabled={verifyingCode}
+          />
+          {verificationError && (
+            <p className="text-xs text-red-400">{verificationError}</p>
+          )}
+          <button
+            type="submit"
+            disabled={verifyingCode}
+            className="w-full py-3 px-4 rounded-xl font-black text-sm text-[#141319] bg-[#ffcf00] hover:bg-[#ffd924] transition-colors disabled:opacity-50"
+          >
+            {verifyingCode ? 'Vérification…' : 'Vérifier mon adresse e-mail'}
+          </button>
+        </form>
+      )}
+
+      {emailSent === 'reset' && (
+        <Link
+          to="/reset-password"
+          className="w-full py-3 px-4 rounded-xl font-bold text-xs text-[#ffcf00] bg-[#ffcf00]/10 border border-[#ffcf00]/20 hover:bg-[#ffcf00]/20 transition-colors"
+        >
+          Saisir mon code de réinitialisation
+        </Link>
+      )}
 
       {emailSent === 'verification' && (
         <div className="w-full space-y-2">
@@ -119,7 +175,13 @@ export default function Auth() {
 
       <button
         type="button"
-        onClick={() => { setEmailSent(null); setMode('signin'); setError('') }}
+        onClick={() => {
+          setEmailSent(null)
+          setMode('signin')
+          setError('')
+          setVerificationCode('')
+          setVerificationError('')
+        }}
         className="text-xs text-gray-500 hover:text-gray-300 underline transition-colors"
       >
         Retour à la connexion
