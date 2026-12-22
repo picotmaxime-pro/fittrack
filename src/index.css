@@ -1,0 +1,231 @@
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/fonts/plus-jakarta-sans-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  body {
+    @apply bg-[#f8f7f4] text-[#25222d] min-h-screen antialiased;
+    background-color: #f8f7f4;
+  }
+
+  html.dark body {
+    @apply bg-[#1D1C24] text-gray-100;
+    background-color: #1D1C24;
+  }
+
+  /* Scrollbar brut & pro */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #ece7df;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #b8b0a5;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #ffcf00;
+  }
+
+  html.dark ::-webkit-scrollbar-track {
+    background: #1D1C24;
+  }
+
+  html.dark ::-webkit-scrollbar-thumb {
+    background: #363544;
+  }
+}
+
+@layer components {
+  /* Bouton principal : Forme moderne arrondie */
+  .btn-primary {
+    @apply font-black py-3.5 px-6 rounded-2xl transition-all duration-200 active:scale-[0.98] text-[#141319] bg-[#ffcf00] hover:bg-[#ffd924] active:bg-[#e6ba00] shadow-lg shadow-yellow-500/10 border-0;
+  }
+  
+  /* Bouton accent : Rouge vif athlétique solide */
+  .btn-accent {
+    @apply font-black py-3.5 px-6 rounded-2xl transition-all duration-200 active:scale-[0.98] text-white bg-[#f03654] hover:bg-[#d91d3c] active:bg-[#b5142f] shadow-lg border-0;
+  }
+  
+  /* Bouton secondaire en Liquid Glass */
+  .btn-secondary {
+    @apply font-bold py-3 px-5 rounded-xl transition-all duration-200 active:scale-[0.98] text-gray-200 bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.12] backdrop-blur-md;
+  }
+  
+  /* Input en Liquid Glass avec coins arrondis */
+  .input-field {
+    @apply w-full px-4 py-3.5 rounded-xl text-white placeholder-gray-500 transition-all duration-200 outline-none;
+    background: rgba(54, 53, 68, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(18px);
+  }
+  .input-field:focus {
+    border-color: #ffcf00;
+    background: rgba(54, 53, 68, 0.75);
+    box-shadow: 0 0 0 1px #ffcf00;
+  }
+
+  /* Cartes Liquid Glass - Basées sur le graphite #363544 avec physique de verre liquide */
+  .liquid-glass {
+    background: rgba(54, 53, 68, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(32px) saturate(180%);
+    box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.8), inset 0 1px 0 0 rgba(255, 255, 255, 0.22);
+  }
+
+  .liquid-glass-card {
+    @apply rounded-3xl p-5 md:p-6 transition-all duration-300;
+    background: rgba(54, 53, 68, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(32px) saturate(180%);
+    box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.8), inset 0 1px 0 0 rgba(255, 255, 255, 0.22);
+  }
+
+  .liquid-glass-card-interactive {
+    @apply liquid-glass-card hover:border-[#ffcf00]/50 hover:bg-white/[0.08] cursor-pointer;
+  }
+
+  /* Navigation Dock Liquid Glass */
+  .liquid-dock {
+    background: rgba(43, 42, 54, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(32px) saturate(190%);
+    box-shadow: 0 16px 40px -6px rgba(0, 0, 0, 0.8), inset 0 1px 0 0 rgba(255, 255, 255, 0.25);
+  }
+
+  .card {
+    @apply rounded-2xl p-4 border backdrop-blur-md;
+    background: rgba(54, 53, 68, 0.82);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 16px 36px -18px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+
+  /* Animations fluides non-IA */
+  @keyframes fluidUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-fluid-up {
+    animation: fluidUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+}
+
+/* Thème clair : une base ivoire, des surfaces chaudes et les mêmes accents
+   FitTrack. Les règles ciblent aussi les écrans qui ont conservé les classes
+   historiques du thème sombre. */
+html[data-theme='light'] .btn-secondary {
+  color: #403b48;
+  background: #fffdf8;
+  border-color: #e6e1d8;
+}
+
+html[data-theme='light'] .btn-secondary:hover {
+  background: #f5f2ec;
+}
+
+html[data-theme='light'] .input-field {
+  color: #25222d;
+  background: #fffdf8;
+  border-color: #dcd5ca;
+  box-shadow: 0 8px 20px -18px rgba(37, 34, 45, 0.45);
+}
+
+html[data-theme='light'] .input-field::placeholder {
+  color: #847d89;
+}
+
+html[data-theme='light'] .input-field:focus {
+  background: #ffffff;
+}
+
+html[data-theme='light'] .liquid-glass,
+html[data-theme='light'] .liquid-glass-card {
+  background: rgba(255, 253, 248, 0.88);
+  border-color: rgba(157, 142, 117, 0.24);
+  box-shadow: 0 20px 40px -24px rgba(58, 48, 35, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+html[data-theme='light'] .liquid-dock {
+  background: rgba(255, 253, 248, 0.92);
+  border-color: rgba(157, 142, 117, 0.28);
+  box-shadow: 0 16px 34px -18px rgba(58, 48, 35, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+html[data-theme='light'] .card {
+  background: #fffdf8;
+  border-color: #e6e1d8;
+  box-shadow: 0 16px 36px -22px rgba(58, 48, 35, 0.28), inset 0 1px 0 #ffffff;
+}
+
+html[data-theme='light'] .text-white { color: #25222d; }
+html[data-theme='light'] .text-gray-100 { color: #302c37; }
+html[data-theme='light'] .text-gray-200 { color: #403b48; }
+html[data-theme='light'] .text-gray-300 { color: #56515f; }
+html[data-theme='light'] .text-gray-400 { color: #736d79; }
+
+html[data-theme='light'] .bg-\[\#1D1C24\] { background-color: #f8f7f4; }
+html[data-theme='light'] .bg-\[\#26242F\],
+html[data-theme='light'] .bg-\[\#363544\] { background-color: #fffdf8; }
+html[data-theme='light'] .border-white\/10,
+html[data-theme='light'] .border-white\/\[0\.08\],
+html[data-theme='light'] .border-white\/\[0\.1\],
+html[data-theme='light'] .border-white\/\[0\.12\],
+html[data-theme='light'] .border-white\/\[0\.14\],
+html[data-theme='light'] .border-white\/\[0\.16\] { border-color: #e6e1d8; }
+html[data-theme='light'] .bg-white\/\[0\.03\],
+html[data-theme='light'] .bg-white\/\[0\.04\],
+html[data-theme='light'] .bg-white\/\[0\.05\],
+html[data-theme='light'] .bg-white\/\[0\.06\],
+html[data-theme='light'] .bg-white\/\[0\.08\],
+html[data-theme='light'] .bg-white\/5,
+html[data-theme='light'] .bg-white\/10,
+html[data-theme='light'] .bg-white\/15 { background-color: #fffdf8; }
+html[data-theme='light'] .hover\:bg-white\/\[0\.08\]:hover,
+html[data-theme='light'] .hover\:bg-white\/\[0\.1\]:hover,
+html[data-theme='light'] .hover\:bg-white\/5:hover,
+html[data-theme='light'] .hover\:bg-white\/10:hover { background-color: #f5f2ec; }
+
+/* Les contenus volontairement placés sur une image ou un accent rouge gardent
+   leur contraste clair, même dans le thème clair. */
+html[data-theme='light'] .theme-image-content .text-white,
+html[data-theme='light'] .theme-image-content.text-white,
+html[data-theme='light'] .bg-\[\#f03654\].text-white,
+html[data-theme='light'] .btn-accent { color: #ffffff; }
+
+html[data-theme='light'] .theme-image-content .text-gray-100,
+html[data-theme='light'] .theme-image-content .text-gray-200,
+html[data-theme='light'] .theme-image-content .text-gray-300 {
+  color: #f3f4f6;
+}
