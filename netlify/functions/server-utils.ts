@@ -636,7 +636,7 @@ function emailLayout(
             <a href="${safeActionUrl}" style="display:inline-block;background:#ffcf00;color:#141319;font-weight:900;font-size:15px;padding:14px 36px;border-radius:12px;text-decoration:none;letter-spacing:0.5px">${safeActionLabel} →</a>
           </div>
           <p style="color:#6B7280;font-size:12px;line-height:1.6;margin:0 0 8px">Ce code est valable <strong style="color:#9CA3AF">${escapeHtml(validity)}</strong>. Saisissez-le dans le formulaire FitTrack. Ne le partagez avec personne.</p>
-          <p style="color:#4B5563;font-size:11px;margin:0">Si le bouton ne fonctionne pas, ouvrez ${safeUrl} dans votre navigateur.</p>
+          <p style="color:#4B5563;font-size:11px;margin:0">Si le bouton ne fonctionne pas, ouvrez <a href="${safeActionUrl}" style="color:#ffcf00">${safeUrl}</a> dans votre navigateur.</p>
         </td></tr>
         <tr><td style="padding:20px 40px;border-top:1px solid rgba(255,255,255,0.06);text-align:center">
           <p style="color:#4B5563;font-size:11px;margin:0">© 2026 FitTrack — Tous droits réservés</p>

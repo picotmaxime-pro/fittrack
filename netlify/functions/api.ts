@@ -180,7 +180,7 @@ export default async function handler(req: Request) {
         html: emailVerificationTemplate(
           verifyUrl,
           verificationToken,
-          `${verifyUrl}#token=${encodeURIComponent(verificationToken)}`,
+          `${verifyUrl}?token=${encodeURIComponent(verificationToken)}`,
         ),
       })
       if (!emailResult.ok) {
@@ -328,7 +328,7 @@ export default async function handler(req: Request) {
           html: emailVerificationTemplate(
             verifyUrl,
             verificationToken,
-            `${verifyUrl}#token=${encodeURIComponent(verificationToken)}`,
+            `${verifyUrl}?token=${encodeURIComponent(verificationToken)}`,
           ),
         })
         if (!emailResult.ok) console.error('Envoi du email de vérification impossible')
@@ -372,7 +372,7 @@ export default async function handler(req: Request) {
             html: passwordResetTemplate(
               resetUrl,
               resetToken,
-              `${resetUrl}#token=${encodeURIComponent(resetToken)}`,
+              `${resetUrl}?token=${encodeURIComponent(resetToken)}`,
             ),
           })
           if (!emailResult.ok) console.error('Envoi du email de réinitialisation impossible')

@@ -23,7 +23,8 @@ export default function CodeInput({
     try {
       if (!navigator.clipboard?.readText) throw new Error('Clipboard unavailable')
       const text = (await navigator.clipboard.readText()).trim()
-      const embeddedCode = text.match(/[a-f0-9]{64}/i)?.[0]
+      const compactText = text.replace(/\s+/g, '')
+      const embeddedCode = compactText.match(/[a-f0-9]{64}/i)?.[0]
       onChange(embeddedCode || text)
       setFeedback('idle')
     } catch {
