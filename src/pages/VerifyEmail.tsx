@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowRight, CheckCircle, XCircle, Loader2, Mail } from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import { useAuth } from '../contexts/AuthContext'
 import CodeInput from '../components/CodeInput'
 import AuthPageShell from '../components/AuthLayout'
 import { extractSecureLinkToken } from '../lib/secureLink'
 
 export default function VerifyEmail() {
   const navigate = useNavigate()
+  const { user, completeSignIn } = useAuth()
   const autoSubmitStarted = useRef(false)
   const [code, setCode] = useState('')
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
@@ -23,18 +25,23 @@ export default function VerifyEmail() {
 
     setStatus('loading')
     setMessage('')
-    const { error } = await supabase.auth.verifyEmail(cleanCode)
+    const { data, error } = await supabase.auth.verifyEmail(cleanCode)
     if (error) {
       setStatus('error')
       setMessage(error.message || 'Code invalide ou expiré. Demandez un nouveau code.')
       return
     }
+    if (!data?.user) {
+      setStatus('error')
+      setMessage('La vérification a réussi, mais la session est indisponible. Reconnecte-toi.')
+      return
+    }
 
+    // Conserver l’utilisateur dans le contexte évite un retour à /auth lors du
+    // rechargement de la route protégée. La redirection se fait sans rechargement.
+    completeSignIn(data.user)
     setStatus('success')
     setMessage('Email vérifié avec succès !')
-    window.setTimeout(() => {
-      window.location.href = '/'
-    }, 1500)
   }
 
   useEffect(() => {
@@ -47,6 +54,12 @@ export default function VerifyEmail() {
     setCode(token)
     void verify(token)
   }, [])
+
+  useEffect(() => {
+    if (status === 'success' && user) {
+      navigate('/', { replace: true })
+    }
+  }, [status, user, navigate])
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault()

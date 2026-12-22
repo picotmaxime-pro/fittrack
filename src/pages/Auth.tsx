@@ -7,7 +7,7 @@ import { AuthLogo } from '../components/AuthLayout'
 import { Eye, EyeOff, ArrowRight, ArrowLeft, Mail, RefreshCw } from 'lucide-react'
 
 export default function Auth() {
-  const { user, signIn, signUp, resetPassword } = useAuth()
+  const { user, signIn, signUp, resetPassword, completeSignIn } = useAuth()
   const [mode, setMode] = useState<'signin' | 'signup' | 'reset'>('signin')
   const [mobileStep, setMobileStep] = useState<'welcome' | 'form'>('welcome')
   const [email, setEmail] = useState('')
@@ -38,13 +38,19 @@ export default function Auth() {
     }
 
     setVerifyingCode(true)
-    const { error } = await supabase.auth.verifyEmail(cleanCode)
+    const { data, error } = await supabase.auth.verifyEmail(cleanCode)
     if (error) {
       setVerificationError(error.message || 'Code invalide ou expiré. Demande un nouveau code.')
       setVerifyingCode(false)
       return
     }
-    window.location.href = '/'
+    if (!data?.user) {
+      setVerificationError('La vérification a réussi, mais la session est indisponible. Reconnecte-toi.')
+      setVerifyingCode(false)
+      return
+    }
+    completeSignIn(data.user)
+    setVerifyingCode(false)
   }
 
   const handleResendVerification = async () => {
@@ -151,7 +157,7 @@ export default function Auth() {
       {emailSent === 'reset' && (
         <Link
           to="/reset-password"
-          className="w-full py-3 px-4 rounded-xl font-bold text-xs text-[#ffcf00] bg-[#ffcf00]/10 border border-[#ffcf00]/20 hover:bg-[#ffcf00]/20 transition-colors"
+          className="flex w-full items-center justify-center py-3.5 px-5 rounded-2xl font-bold text-xs text-[#ffcf00] bg-[#ffcf00]/10 border border-[#ffcf00]/20 hover:bg-[#ffcf00]/20 transition-colors"
         >
           Saisir mon code de réinitialisation
         </Link>
@@ -174,19 +180,21 @@ export default function Auth() {
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={() => {
-          setEmailSent(null)
-          setMode('signin')
-          setError('')
-          setVerificationCode('')
-          setVerificationError('')
-        }}
-        className="text-xs text-gray-500 hover:text-gray-300 underline transition-colors"
-      >
-        Retour à la connexion
-      </button>
+      <div className="pt-2 text-center">
+        <button
+          type="button"
+          onClick={() => {
+            setEmailSent(null)
+            setMode('signin')
+            setError('')
+            setVerificationCode('')
+            setVerificationError('')
+          }}
+          className="text-xs text-gray-500 hover:text-gray-300 underline transition-colors"
+        >
+          Retour à la connexion
+        </button>
+      </div>
     </div>
   )
 

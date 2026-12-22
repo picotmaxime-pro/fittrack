@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowRight, CheckCircle, Eye, EyeOff, Lock } from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import { useAuth } from '../contexts/AuthContext'
 import CodeInput from '../components/CodeInput'
 import AuthPageShell from '../components/AuthLayout'
 import { extractSecureLinkToken } from '../lib/secureLink'
 
 export default function ResetPassword() {
   const navigate = useNavigate()
+  const { user, completeSignIn } = useAuth()
   const [code, setCode] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -22,6 +24,12 @@ export default function ResetPassword() {
     const token = extractSecureLinkToken()
     if (token) setCode(token)
   }, [])
+
+  useEffect(() => {
+    if (success && user) {
+      navigate('/', { replace: true })
+    }
+  }, [success, user, navigate])
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
@@ -42,17 +50,21 @@ export default function ResetPassword() {
     }
 
     setLoading(true)
-    const { error: resetError } = await supabase.auth.confirmPasswordReset(cleanCode, password)
+    const { data, error: resetError } = await supabase.auth.confirmPasswordReset(cleanCode, password)
     if (resetError) {
       setError(resetError.message || 'Code invalide ou expiré. Demandez un nouveau code.')
       setLoading(false)
       return
     }
+    if (!data?.user) {
+      setError('Le mot de passe a été mis à jour, mais la session est indisponible. Reconnecte-toi.')
+      setLoading(false)
+      return
+    }
 
+    completeSignIn(data.user)
     setSuccess(true)
-    window.setTimeout(() => {
-      window.location.href = '/'
-    }, 1500)
+    setLoading(false)
   }
 
   return (

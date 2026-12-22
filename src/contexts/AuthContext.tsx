@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, ReactNode } from 'react'
 import { supabase, User, Session } from '../lib/supabase'
 
 interface AuthContextType {
@@ -9,6 +9,7 @@ interface AuthContextType {
   signIn: (email: string, password: string) => Promise<any>
   signOut: () => Promise<void>
   resetPassword: (email: string) => Promise<any>
+  completeSignIn: (user: User) => void
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -29,10 +30,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null)
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
+  const authRevision = useRef(0)
 
   useEffect(() => {
-    // Get initial session
+    // Get initial session without letting a stale response overwrite a newer
+    // sign-in (notably when email verification finishes during restoration).
+    const initialRevision = authRevision.current
     supabase.auth.getSession().then(({ data: { session } }) => {
+      if (authRevision.current !== initialRevision) return
       setSession(session)
       setUser(session?.user ?? null)
       if (session?.user) {
@@ -40,6 +45,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       }
       setLoading(false)
     }).catch((error) => {
+      if (authRevision.current !== initialRevision) return
       console.error('Error restoring session:', error)
       setSession(null)
       setUser(null)
@@ -50,6 +56,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
+      authRevision.current += 1
       setSession(session)
       setUser(session?.user ?? null)
       if (session?.user) {
@@ -116,6 +123,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return { data, error }
   }
 
+  const completeSignIn = (authenticatedUser: User) => {
+    authRevision.current += 1
+    setSession({ user: authenticatedUser })
+    setUser(authenticatedUser)
+    setLoading(false)
+  }
+
   const value = {
     user,
     session,
@@ -124,6 +138,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     signIn,
     signOut,
     resetPassword,
+    completeSignIn,
   }
 
   return (
